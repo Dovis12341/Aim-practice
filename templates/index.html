@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #2e7d32;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .game-container {
+            background-color: #1b5e20;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+        }
+        .hand {
+            margin: 1.5rem 0;
+            min-height: 120px;
+        }
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .card {
+            background-color: white;
+            color: black;
+            width: 60px;
+            height: 90px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+        .card.hidden {
+            background-color: #0d47a1;
+            color: #0d47a1;
+        }
+        .controls {
+            margin-top: 2rem;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            margin: 0 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .btn-primary { background-color: #2196f3; color: white; }
+        .btn-success { background-color: #4caf50; color: white; }
+        .btn-danger { background-color: #f44336; color: white; }
+
+        #message {
+            font-size: 1.5rem;
+            margin-top: 1rem;
+            font-weight: bold;
+            height: 2rem;
+        }
+        .total {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Blackjack</h1>
+
+        <div class="hand" id="dealer-hand">
+            <h3>Dealer <span class="total" id="dealer-total"></span></h3>
+            <div class="cards" id="dealer-cards"></div>
+        </div>
+
+        <div class="hand" id="player-hand">
+            <h3>Player <span class="total" id="player-total"></span></h3>
+            <div class="cards" id="player-cards"></div>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="controls">
+            <button id="btn-hit" class="btn-primary" onclick="hit()">Hit</button>
+            <button id="btn-stand" class="btn-success" onclick="stand()">Stand</button>
+            <button id="btn-new" class="btn-danger" onclick="newGame()">New Game</button>
+        </div>
+    </div>
+
+    <script>
+        async function updateUI(state) {
+            const dealerCardsDiv = document.getElementById('dealer-cards');
+            const playerCardsDiv = document.getElementById('player-cards');
+            const dealerTotalSpan = document.getElementById('dealer-total');
+            const playerTotalSpan = document.getElementById('player-total');
+            const messageDiv = document.getElementById('message');
+            const btnHit = document.getElementById('btn-hit');
+            const btnStand = document.getElementById('btn-stand');
+
+            dealerCardsDiv.innerHTML = '';
+            state.dealer_cards.forEach(card => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card' + (card === '?' ? ' hidden' : '');
+                cardDiv.textContent = card;
+                dealerCardsDiv.appendChild(cardDiv);
+            });
+
+            playerCardsDiv.innerHTML = '';
+            state.player_cards.forEach(card => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card';
+                cardDiv.textContent = card;
+                playerCardsDiv.appendChild(cardDiv);
+            });
+
+            dealerTotalSpan.textContent = `(Total: ${state.dealer_total})`;
+            playerTotalSpan.textContent = `(Total: ${state.player_total})`;
+            messageDiv.textContent = state.message;
+
+            btnHit.disabled = state.game_over;
+            btnStand.disabled = state.game_over;
+        }
+
+        async function newGame() {
+            const response = await fetch('/api/new_game', { method: 'POST' });
+            const state = await response.json();
+            updateUI(state);
+        }
+
+        async function hit() {
+            const response = await fetch('/api/hit', { method: 'POST' });
+            const state = await response.json();
+            updateUI(state);
+        }
+
+        async function stand() {
+            const response = await fetch('/api/stand', { method: 'POST' });
+            const state = await response.json();
+            updateUI(state);
+        }
+
+        // Initialize game
+        newGame();
+    </script>
+</body>
+</html>

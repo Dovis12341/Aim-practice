@@ -1,4 +1,21 @@
 from typing import List, Union
+import random
+
+class Deck:
+    def __init__(self, num_decks: int = 6):
+        self.num_decks = num_decks
+        self.cards = []
+        self.reset()
+
+    def reset(self):
+        standard_deck = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'] * 4
+        self.cards = standard_deck * self.num_decks
+        random.shuffle(self.cards)
+
+    def deal(self) -> str:
+        if not self.cards:
+            self.reset()
+        return self.cards.pop()
 
 class Hand:
     def __init__(self, cards: List[Union[int, str]]):
