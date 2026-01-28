@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack - Fake Money Gambling</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Blackjack</h1>
+
+        <div class="status-bar">
+            <div class="balance">Balance: <strong>${{ balance }}</strong></div>
+            <div class="message">{{ message }}</div>
+        </div>
+
+        <div class="game-area">
+            <div class="hand dealer-hand">
+                <h2>Dealer's Hand ({{ dealer_total }})</h2>
+                <div class="cards">
+                    {% for card in dealer_hand %}
+                        <div class="card">{{ card }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="hand player-hand">
+                <h2>Your Hand ({{ player_total }})</h2>
+                <div class="cards">
+                    {% for card in player_hand %}
+                        <div class="card">{{ card }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            {% if game_over %}
+                <form action="{{ url_for('deal') }}" method="post">
+                    <label for="bet">Bet Amount:</label>
+                    <input type="number" name="bet" id="bet" value="{{ current_bet or 10 }}" min="1" max="{{ balance }}">
+                    <button type="submit" class="btn btn-deal">Deal</button>
+                </form>
+                <a href="{{ url_for('reset') }}" class="btn btn-reset">Reset Everything</a>
+            {% elif waiting_for_action %}
+                <div class="action-buttons">
+                    <form action="{{ url_for('hit') }}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-hit">Hit</button>
+                    </form>
+                    <form action="{{ url_for('stand') }}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-stand">Stand</button>
+                    </form>
+                    {% if player_hand|length == 2 and balance >= current_bet %}
+                    <form action="{{ url_for('double') }}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-double">Double Down</button>
+                    </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,4 +1,5 @@
 from typing import List, Union
+import random
 
 class Hand:
     def __init__(self, cards: List[Union[int, str]]):
@@ -293,3 +294,27 @@ class Calculator:
             for k in single_hand_probs: single_hand_probs[k] += prob * p[k]
 
         return 2 * single_hand_ev, single_hand_probs
+
+class Deck:
+    def __init__(self, num_decks: int = 6):
+        self.num_decks = num_decks
+        self.reset()
+
+    def reset(self):
+        values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+        self.cards = values * 4 * self.num_decks
+        random.shuffle(self.cards)
+
+    def draw(self) -> str:
+        if not self.cards:
+            self.reset()
+        return self.cards.pop()
+
+    def to_dict(self):
+        return {"cards": self.cards, "num_decks": self.num_decks}
+
+    @classmethod
+    def from_dict(cls, data):
+        deck = cls(data["num_decks"])
+        deck.cards = data["cards"]
+        return deck

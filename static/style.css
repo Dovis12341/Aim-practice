@@ -1,0 +1,120 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background-color: #34495e;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    max-width: 800px;
+    width: 100%;
+    text-align: center;
+}
+
+h1 {
+    color: #f1c40f;
+    margin-bottom: 1.5rem;
+}
+
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    background-color: #2c3e50;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.balance {
+    font-size: 1.2rem;
+}
+
+.message {
+    color: #f39c12;
+    font-weight: bold;
+}
+
+.game-area {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.hand {
+    background-color: #27ae60;
+    padding: 1rem;
+    border-radius: 10px;
+    border: 3px solid #2ecc71;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.card {
+    background-color: white;
+    color: black;
+    width: 60px;
+    height: 90px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.controls {
+    background-color: #2c3e50;
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+.btn {
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-deal { background-color: #e67e22; color: white; }
+.btn-deal:hover { background-color: #d35400; }
+
+.btn-hit { background-color: #3498db; color: white; }
+.btn-hit:hover { background-color: #2980b9; }
+
+.btn-stand { background-color: #e74c3c; color: white; }
+.btn-stand:hover { background-color: #c0392b; }
+
+.btn-double { background-color: #9b59b6; color: white; }
+.btn-double:hover { background-color: #8e44ad; }
+
+.btn-reset { background-color: #95a5a6; color: white; margin-top: 10px; }
+.btn-reset:hover { background-color: #7f8c8d; }
+
+input[type="number"] {
+    padding: 0.8rem;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #bdc3c7;
+    width: 100px;
+    margin-right: 10px;
+}
