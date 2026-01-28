@@ -82,11 +82,34 @@
             font-size: 0.9rem;
             opacity: 0.8;
         }
+        .money-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1rem;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .bet-controls {
+            margin: 1rem 0;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 5px;
+            border-radius: 5px;
+            border: none;
+            margin-right: 10px;
+        }
     </style>
 </head>
 <body>
     <div class="game-container">
         <h1>Blackjack</h1>
+
+        <div class="money-info">
+            <div>Balance: $<span id="balance">0</span></div>
+            <div>Current Bet: $<span id="current-bet">0</span></div>
+        </div>
 
         <div class="hand" id="dealer-hand">
             <h3>Dealer <span class="total" id="dealer-total"></span></h3>
@@ -99,6 +122,12 @@
         </div>
 
         <div id="message"></div>
+
+        <div class="bet-controls">
+            <label for="bet-amount">Bet: </label>
+            <input type="number" id="bet-amount" value="10" min="1">
+            <button class="btn-primary" onclick="addBalance()">Add $100</button>
+        </div>
 
         <div class="controls">
             <button id="btn-hit" class="btn-primary" onclick="hit()">Hit</button>
@@ -113,12 +142,16 @@
             const playerCardsDiv = document.getElementById('player-cards');
             const dealerTotalSpan = document.getElementById('dealer-total');
             const playerTotalSpan = document.getElementById('player-total');
+            const balanceSpan = document.getElementById('balance');
+            const betSpan = document.getElementById('current-bet');
             const messageDiv = document.getElementById('message');
             const btnHit = document.getElementById('btn-hit');
             const btnStand = document.getElementById('btn-stand');
+            const btnNew = document.getElementById('btn-new');
+            const betInput = document.getElementById('bet-amount');
 
             dealerCardsDiv.innerHTML = '';
-            state.dealer_cards.forEach(card => {
+            (state.dealer_cards || []).forEach(card => {
                 const cardDiv = document.createElement('div');
                 cardDiv.className = 'card' + (card === '?' ? ' hidden' : '');
                 cardDiv.textContent = card;
@@ -126,24 +159,47 @@
             });
 
             playerCardsDiv.innerHTML = '';
-            state.player_cards.forEach(card => {
+            (state.player_cards || []).forEach(card => {
                 const cardDiv = document.createElement('div');
                 cardDiv.className = 'card';
                 cardDiv.textContent = card;
                 playerCardsDiv.appendChild(cardDiv);
             });
 
-            dealerTotalSpan.textContent = `(Total: ${state.dealer_total})`;
-            playerTotalSpan.textContent = `(Total: ${state.player_total})`;
+            dealerTotalSpan.textContent = state.dealer_total !== undefined ? `(Total: ${state.dealer_total})` : '';
+            playerTotalSpan.textContent = state.player_total !== undefined ? `(Total: ${state.player_total})` : '';
+            balanceSpan.textContent = state.balance;
+            betSpan.textContent = state.current_bet;
             messageDiv.textContent = state.message;
 
-            btnHit.disabled = state.game_over;
-            btnStand.disabled = state.game_over;
+            btnHit.disabled = state.game_over || !state.player_cards.length;
+            btnStand.disabled = state.game_over || !state.player_cards.length;
+            btnNew.disabled = !state.game_over && !!state.player_cards.length;
+            betInput.disabled = !state.game_over && !!state.player_cards.length;
+        }
+
+        async function addBalance() {
+            const response = await fetch('/api/add_balance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: 100 })
+            });
+            const state = await response.json();
+            updateUI(state);
         }
 
         async function newGame() {
-            const response = await fetch('/api/new_game', { method: 'POST' });
+            const bet = document.getElementById('bet-amount').value;
+            const response = await fetch('/api/new_game', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ bet: parseInt(bet) })
+            });
             const state = await response.json();
+            if (state.error) {
+                alert(state.error);
+                return;
+            }
             updateUI(state);
         }
 
